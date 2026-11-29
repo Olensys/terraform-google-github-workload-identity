@@ -11,6 +11,7 @@ locals {
     for repo, cfg in var.repositories : repo => concat(
       [for e in cfg.environments : "attribute.repository_environment/${var.github_org}/${repo}:${e}"],
       [for b in cfg.branches : "attribute.repository_ref/${var.github_org}/${repo}:refs/heads/${b}"],
+      cfg.allow_tags ? ["attribute.repository_tag/${var.github_org}/${repo}"] : [],
     )
   }
 
@@ -29,6 +30,8 @@ locals {
   binding_attribute_mapping = {
     "attribute.repository_ref"         = "assertion.repository + \":\" + assertion.ref"
     "attribute.repository_environment" = "assertion.repository + \":\" + assertion.environment"
+    # Holds the repository only when the run was started by a tag, so a binding can match any tag of that repository.
+    "attribute.repository_tag" = "assertion.ref_type == \"tag\" ? assertion.repository : \"\""
   }
 
   default_attribute_mapping = merge({
