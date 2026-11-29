@@ -44,8 +44,8 @@ run "test_defaults_match_previous_literals" {
   }
 
   assert {
-    condition     = length(google_iam_workload_identity_pool_provider.github[0].attribute_mapping) == 8
-    error_message = "the default attribute mapping must keep its eight entries."
+    condition     = length(google_iam_workload_identity_pool_provider.github[0].attribute_mapping) == 9
+    error_message = "the default attribute mapping must hold its eight earlier entries plus attribute.repository_tag."
   }
 }
 
@@ -140,8 +140,8 @@ run "test_extra_attribute_mapping_adds_and_overrides" {
   }
 
   assert {
-    condition     = length(google_iam_workload_identity_pool_provider.github[0].attribute_mapping) == 9
-    error_message = "merged mapping must hold the eight defaults plus one new key."
+    condition     = length(google_iam_workload_identity_pool_provider.github[0].attribute_mapping) == 10
+    error_message = "merged mapping must hold the nine defaults plus one new key."
   }
 }
 

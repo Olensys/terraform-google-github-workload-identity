@@ -45,11 +45,12 @@ variable "github_org" {
 }
 
 variable "repositories" {
-  description = "Map of repository name (without the organisation) to the service account it may impersonate and the environments and branches allowed. Each environment and branch becomes one exact subject binding."
+  description = "Map of repository name (without the organisation) to the service account it may impersonate and the environments and branches allowed. Each environment and branch becomes one exact subject binding. allow_tags also lets runs started by any tag of that repository (for example a release tag v1.2.3) use the service account; protect release tags in GitHub so only maintainers can create them."
   type = map(object({
     service_account_email = string
     environments          = optional(list(string), [])
     branches              = optional(list(string), ["main"])
+    allow_tags            = optional(bool, false)
   }))
   default = {}
   validation {
@@ -57,7 +58,7 @@ variable "repositories" {
     error_message = "repositories keys must be repository names matching ^[A-Za-z0-9_.-]+$ (no organisation prefix)."
   }
   validation {
-    condition     = alltrue([for r in values(var.repositories) : length(r.environments) + length(r.branches) > 0])
+    condition     = alltrue([for r in values(var.repositories) : length(r.environments) + length(r.branches) > 0 || r.allow_tags])
     error_message = "Every repository must declare at least one environment or branch."
   }
   validation {

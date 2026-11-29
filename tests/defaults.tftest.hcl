@@ -83,6 +83,39 @@ run "test_environment_member_format" {
   }
 }
 
+run "test_tag_member_when_allowed" {
+  command = apply
+
+  variables {
+    repositories = {
+      api = {
+        service_account_email = "api-deployer@demo-project.iam.gserviceaccount.com"
+        branches              = []
+        allow_tags            = true
+      }
+    }
+  }
+
+  assert {
+    condition     = output.subjects["api"] == ["principalSet://iam.googleapis.com/${output.pool_name}/attribute.repository_tag/acme/api"]
+    error_message = "allow_tags must add one principalSet on attribute.repository_tag and nothing else here."
+  }
+
+  assert {
+    condition     = google_iam_workload_identity_pool_provider.github[0].attribute_mapping["attribute.repository_tag"] == "assertion.ref_type == \"tag\" ? assertion.repository : \"\""
+    error_message = "attribute.repository_tag must hold the repository only for tag runs."
+  }
+}
+
+run "test_no_tag_member_by_default" {
+  command = apply
+
+  assert {
+    condition     = alltrue([for m in flatten(values(output.subjects)) : !strcontains(m, "repository_tag")])
+    error_message = "No tag binding may exist unless allow_tags is true."
+  }
+}
+
 run "test_create_false_plans_nothing" {
   command = plan
 
